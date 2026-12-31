@@ -440,4 +440,25 @@ theorem scalarEstimate_of_bounds (hP : 0 < P)
      (sub_le_sub le_rfl hleft).trans (abs_sub_le_iff.mp plo).2⟩
 
 
+/-- Growth of the center sufficient to absorb integer rounding. -/
+theorem eventually_log_le_coneCenter (hP : 0 < P) (ε D : ℝ) :
+    ∀ᶠ n : ℕ in atTop, Real.log n + D ≤ coneCenter n P ε := by
+  have hC : 0 < capacity P := half_pos (Real.log_pos (by linarith))
+  let z := normalQuantile ε
+  let K := coneConstant P z
+  have ht := Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  filter_upwards [ht.eventually (eventually_ge_atTop
+    ((2 - √(dispersion P) * z) / capacity P)),
+    ht.eventually (eventually_ge_atTop (D - K)),
+    eventually_ge_atTop 1] with n h₁ h₂ hn
+  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  change _ ≤ √(n : ℝ) at h₁ h₂
+  have hm := mul_le_mul_of_nonneg_right ((div_le_iff₀ hC).mp h₁) (Real.sqrt_nonneg n)
+  rw [mul_right_comm _ (capacity P), Real.mul_self_sqrt hn'.le] at hm
+  have hl := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hn')
+  rw [Real.log_sqrt hn'.le] at hl
+  simp only [coneCenter, Real.sqrt_mul hn'.le]
+  unfold K z at *
+  linarith only [hm, h₂, hl]
+
 end AWGN.Scalar
