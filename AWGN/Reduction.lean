@@ -5,8 +5,8 @@ import AWGN.RandomCode
 /-!
 # Reduction of the fourth-order channel theorem to the peak-power converse
 
-The scalar estimate and the variance estimate are now theorems. The remaining
-input `PeakEstimate` bounds average error for arbitrary peak-power codes
+The scalar and variance estimates enter here as proved theorems. The
+input `PeakEstimate`, supplied by `AWGN.Main`, bounds the error of peak-power codes
 relative to the random spherical competitor mean.
 -/
 

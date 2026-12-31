@@ -1,7 +1,7 @@
 import AWGN.Tangent
 import AWGN.Comparison
 import AWGN.Averaging
-import AWGN.CapRatio
+import AWGN.CapLogRatio
 
 /-!
 # Applying Gaussian comparison to a random tangent step
@@ -146,6 +146,6 @@ theorem perturb_bound (hcomp : Gaussian.Comparison) (v : Fin m → Direction n)
     simp_rw [integral_sectionProb (hE _)]
     exact hmean
   exact coverage_error ht he hα hβ hM hmiss (h.trans <| add_le_add le_rfl
-    ((coverage_exception_le hl hnl a v c hc).trans_eq (mul_comm _ _)))
+    ((CapLogRatio.coverage_exception_le hl hnl a v c hc).trans_eq (mul_comm _ _)))
 
 end AWGN.Tangent

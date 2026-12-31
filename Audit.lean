@@ -120,3 +120,20 @@ example {M : ℕ → ℕ} [∀ n, NeZero (M n)] {P s : ℝ} (hP : 0 < P)
 #print axioms AWGN.Cone.shannon_bound
 #print axioms AWGN.Ball.eventually_injective
 #print axioms AWGN.Ball.minimum_gap
+#print axioms AWGN.Cone.optimum_le_coneSize
+#print axioms AWGN.Thresholds.cone_geometry
+#print axioms AWGN.Thresholds.random_greatest
+#print axioms AWGN.Thresholds.taricco_gap
+#print axioms AWGN.Paper.random_code
+#print axioms AWGN.Paper.comparison
+#print axioms AWGN.Paper.positive_part
+#print axioms AWGN.Paper.cone_gap
+#print axioms AWGN.Paper.random_gap
+
+example {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1)
+    (p : PowerConstraint) (e : ErrorCriterion) :
+    Tendsto (fun n => Real.log (Thresholds.coneSize n P ε) - Real.log (optimum p e n P ε))
+      atTop (𝓝 Real.eulerMascheroniConstant) ∧
+    Tendsto (fun n => Real.log (optimum p e n P ε) - Real.log (Thresholds.randomSize n P ε))
+      atTop (𝓝 0) :=
+  ⟨Paper.cone_gap hP hε p e, Paper.random_gap hP hε p e⟩

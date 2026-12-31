@@ -13,6 +13,16 @@ $$
 
 Here $C(P)=\tfrac12\log(1+P)$ and $V(P)=P(P+2)/(2(1+P)^2)$. The logarithm is natural. The result covers equal or peak energy per codeword, each paired with average or maximal error. [Channel.lean](AWGN/Channel.lean) defines the AWGN experiment, decoder, feasible sizes and exact constant $K$. [Audit.lean](Audit.lean) checks the formula again with the centering, constant and remainder written out explicitly.
 
+The [gap theorems](AWGN/Paper.lean) state the main consequence directly. For every constraint pair,
+
+$$
+\log M_{\rm cone}-\log M^* \longrightarrow \gamma,
+\qquad
+\log M^*-\log M_{\rm rc} \longrightarrow 0.
+$$
+
+Here $M_{\rm cone}$ is the reciprocal solid angle at the target success probability, and $M_{\rm rc}$ is the largest message count meeting the expected average error target under independent uniform spherical coding.
+
 ## Proof guide
 
 All declaration names below are relative to the namespace `AWGN`.
@@ -22,9 +32,13 @@ All declaration names below are relative to the namespace `AWGN`.
 | Gaussian comparison, including singular joint laws | [`Gaussian.comparison`](AWGN/Interpolation.lean) |
 | Spherical covering bound and limiting optimal coverage | [`partialCoveringTheorem`](AWGN/CoveringTheorem.lean) |
 | Uniform scalar CDF estimate | [`Scalar.scalarEstimate`](AWGN/StudentEstimate.lean) |
-| Random code mean and maximal-error achievability | [`Channel.random_mean` and `Channel.random_maximal`](AWGN/Reduction.lean) |
+| Random code mean and maximal-error achievability | [`Paper.random_code`](AWGN/Paper.lean) |
+| Cone quantile and its expansion | [`Thresholds.cone_unique` and `cone_expansion`](AWGN/ConeThreshold.lean) |
+| Largest random-code size and the $O(1/\sqrt n)$ gap estimate | [`Thresholds.random_greatest`](AWGN/RandomThreshold.lean) and [`Thresholds.taricco_gap`](AWGN/Thresholds.lean) |
 | Two-output variance estimate | [`Channel.manuscriptVarianceEstimateOn`](AWGN/ManuscriptVariance.lean) |
 | Equal-power identity, positive part and converse | [`Cone.comparison_identity`, `comparison_positive` and `equal_converse`](AWGN/ConeComparison.lean) |
+| Comparison with the ordinary second derivative of $g$ | [`Paper.comparison` and `Paper.positive_part`](AWGN/Paper.lean) |
+| Shannon's cone-packing bound | [`Cone.optimum_le_coneSize`](AWGN/ConeSizeBound.lean) |
 | Interior codeword count and transfer to equal power | [`Ball.ball` and `Ball.peak_to_equal`](AWGN/Ball.lean) |
 | Existence of the largest feasible size at positive blocklength | [`Channel.isGreatest_optimum`](AWGN/Optimum.lean) |
 | All four channel expansions | [`Channel.fourthOrderTheorem`](AWGN/Main.lean) |
@@ -43,7 +57,7 @@ $$
 
 The constant and the dimension cutoff precede the choice of the number, positions and heights of the caps. For triangular arrays with $t\to t_0$, the attained maximum tends to $1-e^{-t_0}$. [PartialCovering.lean](AWGN/PartialCovering.lean) gives the precise quantifiers. [Audit.lean](Audit.lean) checks both conclusions again with the named propositions expanded.
 
-The proof uses normalized polar surface measure on the Euclidean sphere. [CapRatio.lean](AWGN/CapRatio.lean) bounds changes in cap area by compressing and translating solid cones. [Invariant.lean](AWGN/Invariant.lean) proves rotation invariance, uniformity of the perturbed direction and independence from its length. [Normalization.lean](AWGN/Normalization.lean) bounds the resulting error relative to each cap's area. [Averaging.lean](AWGN/Averaging.lean) uses only the first moment of the conditional tail sum. For the matching lower bound, [Covering.lean](AWGN/Covering.lean) uses independent centers and proves attainment by upper semicontinuity.
+The Gaussian comparison proof differentiates the conditional product and applies regression and Gaussian integration by parts. The covering proof uses normalized polar surface measure on the Euclidean sphere. [CapLogRatio.lean](AWGN/CapLogRatio.lean) controls changes in area through the logarithmic derivatives of the cap area and density. [CapRatio.lean](AWGN/CapRatio.lean) retains an independent geometric argument by compression and translation. [Invariant.lean](AWGN/Invariant.lean) proves rotation invariance, uniformity of the perturbed direction and independence from its length. [Normalization.lean](AWGN/Normalization.lean) bounds the resulting error relative to each cap's area. [Averaging.lean](AWGN/Averaging.lean) uses only the first moment of the conditional tail sum. For the matching lower bound, [Covering.lean](AWGN/Covering.lean) uses independent centers and proves attainment by upper semicontinuity.
 
 ## Channel argument
 
@@ -69,6 +83,6 @@ lake exe cache get
 bash check.sh
 ```
 
-[check.sh](check.sh) checks the module inventory, builds with warnings treated as errors, runs the axiom audit and replays the project modules through Lean's kernel. [Audit.lean](Audit.lean) examines declarations by defining module, including private declarations. It rejects new axioms and dependencies outside `propext`, `Classical.choice` and `Quot.sound`. The audit checks the logical dependencies of each proved statement. Explicit mathematical hypotheses remain obligations even when that check passes.
+[check.sh](check.sh) checks the module inventory, builds with warnings treated as errors, runs the axiom audit and replays the project modules through Lean's kernel. [Audit.lean](Audit.lean) examines declarations by defining module, including private declarations. It rejects new axioms and dependencies outside `propext`, `Classical.choice` and `Quot.sound`. This checks formal dependencies. Matching mathematical definitions to the manuscript is a separate review. The expanded statements in the audit are intended to make that review easier.
 
 The manuscript used for the statement comparison was `awgn.tex` with SHA-256 `928977f08a0ca343d20da31c9d6a2a55b71674a9e4b4e6b29c592d26f6569c8e`. The Lean project builds independently of the manuscript.

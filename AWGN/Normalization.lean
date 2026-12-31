@@ -1,5 +1,5 @@
 import AWGN.Invariant
-import AWGN.CapRatio
+import AWGN.CapLogRatio
 import AWGN.Radial
 
 /-!
@@ -151,7 +151,7 @@ private theorem pointwise_bound {c h a : ℝ} (u : Direction n) (z : Space n)
     field_simp
     rw [Real.sq_sqrt hn.le]
     ring
-  refine (abs_capArea_sub_le n hh hc hy).trans ?_
+  refine (CapLogRatio.abs_capArea_sub_le n hh hc hy).trans ?_
   refine (mul_le_mul_of_nonneg_right
     (mul_exp_le (by unfold x; positivity) ht ht' hdx) (capArea_nonneg n c)).trans ?_
   unfold t

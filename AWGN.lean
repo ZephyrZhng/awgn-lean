@@ -18,6 +18,7 @@ import AWGN.CapAsymptotics
 import AWGN.CapDecay
 import AWGN.CapDensity
 import AWGN.CapExpansion
+import AWGN.CapLogRatio
 import AWGN.CapQuantile
 import AWGN.CapRate
 import AWGN.CapRatio
@@ -35,8 +36,10 @@ import AWGN.ConeFunction
 import AWGN.ConeLaw
 import AWGN.ConeMean
 import AWGN.ConeMeasure
+import AWGN.ConeSizeBound
 import AWGN.ConeSlope
 import AWGN.ConeSuccess
+import AWGN.ConeThreshold
 import AWGN.ConeTransfer
 import AWGN.ConeWeight
 import AWGN.CoverWindow
@@ -68,6 +71,7 @@ import AWGN.NormalTaylor
 import AWGN.Normalization
 import AWGN.Optimum
 import AWGN.PairNoise
+import AWGN.Paper
 import AWGN.PartialCovering
 import AWGN.Perturb
 import AWGN.PositiveGain
@@ -75,6 +79,7 @@ import AWGN.Products
 import AWGN.Radial
 import AWGN.RandomCode
 import AWGN.RandomCover
+import AWGN.RandomThreshold
 import AWGN.Rare
 import AWGN.Ray
 import AWGN.RayComparison
@@ -110,6 +115,7 @@ import AWGN.StudentRemainder
 import AWGN.StudentSmooth
 import AWGN.StudentWindow
 import AWGN.Tangent
+import AWGN.Thresholds
 import AWGN.Ties
 import AWGN.TiltedRadius
 import AWGN.Transfer
