@@ -133,4 +133,4 @@ import AWGN
 
 ## Manuscript version
 
-The manuscript is maintained separately. The proof guide refers to `awgn.tex` with SHA-256 `1385ab5dd8b5c8b616350630ac2f4e1ee4763ace5a7ff4cc7dd66c78e4c61ef2`. The Lean project builds independently of the manuscript.
+The manuscript is maintained separately. The proof guide refers to `awgn.tex` with SHA-256 `97b1888c44b5b5292dc43e1bf830f58c4ee965bc5a3fae1baa24abeeecf99c46`. The Lean project builds independently of the manuscript.
