@@ -20,7 +20,7 @@ namespace AWGN
 variable {n m : ℕ}
 
 /-- Multiply coordinate `i` by `u` and leave all other coordinates unchanged. -/
-private def squeezeAxis (i : Fin n) (u : ℝ) : Space n →ₗ[ℝ] Space n :=
+def squeezeAxis (i : Fin n) (u : ℝ) : Space n →ₗ[ℝ] Space n :=
   LinearMap.id - (1 - u) • ((EuclideanSpace.projₗ i).smulRight (axis i : Space n))
 
 private theorem squeezeAxis_apply (i : Fin n) (u : ℝ) (x : Space n) :
@@ -29,7 +29,7 @@ private theorem squeezeAxis_apply (i : Fin n) (u : ℝ) (x : Space n) :
     LinearMap.smulRight_apply, smul_smul]
   simp [axis, EuclideanSpace.inner_single_right]
 
-private theorem det_squeezeAxis (i : Fin n) (u : ℝ) : LinearMap.det (squeezeAxis i u) = u := by
+theorem det_squeezeAxis (i : Fin n) (u : ℝ) : LinearMap.det (squeezeAxis i u) = u := by
   let b := (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
   have h : LinearMap.toMatrix b b (squeezeAxis i u) =
       Matrix.diagonal (fun j => if i = j then u else 1) := by
@@ -53,13 +53,13 @@ private theorem det_squeezeAxis (i : Fin n) (u : ℝ) : LinearMap.det (squeezeAx
   rw [← LinearMap.det_toMatrix b, h, Matrix.det_diagonal]
   simp
 
-private theorem squeezeAxis_inner (i : Fin n) (u : ℝ) (x : Space n) :
+theorem squeezeAxis_inner (i : Fin n) (u : ℝ) (x : Space n) :
     ⟪squeezeAxis i u x, (axis i : Space n)⟫ = u * ⟪x, (axis i : Space n)⟫ := by
   rw [squeezeAxis_apply, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq,
     norm_direction]
   ring
 
-private theorem squeezeAxis_sq (i : Fin n) (u : ℝ) (x : Direction n) :
+theorem squeezeAxis_sq (i : Fin n) (u : ℝ) (x : Direction n) :
     ‖squeezeAxis i u x‖ ^ 2 = 1 - (1 - u ^ 2) * ⟪(x : Space n), (axis i : Space n)⟫ ^ 2 := by
   rw [squeezeAxis_apply, norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
     norm_direction, norm_direction, mul_one, sq_abs]
@@ -84,10 +84,10 @@ private theorem squeezeAxis_cap_bounds {l c d : ℝ} (hl : 0 < l) (hc : l ≤ c)
     refine le_trans ?_ (Real.add_one_le_exp _)
     linarith [mul_le_mul h1 h2 (sq_nonneg l) (by linarith)]
 
-private def capCone (v : Direction n) (c : ℝ) : Set (Space n) :=
+def capCone (v : Direction n) (c : ℝ) : Set (Space n) :=
   Ioo (0 : ℝ) 1 • (Subtype.val '' cap v c)
 
-private theorem mem_scaled_capCone {c R : ℝ} {v : Direction n} {z : Space n}
+theorem mem_scaled_capCone {c R : ℝ} {v : Direction n} {z : Space n}
     (hpos : 0 < ⟪z, (v : Space n)⟫) (hinner : c * ‖z‖ ≤ ⟪z, (v : Space n)⟫)
     (hzn : ‖z‖ < R) : z ∈ R • capCone v c := by
   have hz : 0 < ‖z‖ := norm_pos_iff.mpr (by
@@ -109,7 +109,7 @@ private theorem mem_scaled_capCone {c R : ℝ} {v : Direction n} {z : Space n}
   rw [smul_smul, mul_div_cancel₀ _ hR'.ne', smul_inv_smul₀ hz.ne']
 
 /-- Pass an inclusion of truncated cones through the two volume rescalings. -/
-private theorem capArea_le_of_cone_image [NeZero n] {v : Direction n} {a c R k : ℝ}
+theorem capArea_le_of_cone_image [NeZero n] {v : Direction n} {a c R k : ℝ}
     (hR : 0 ≤ R) (hk : 0 ≤ k) (T : Space n → Space n)
     (hT : volume (T '' capCone v a) = ENNReal.ofReal k * volume (capCone v a))
     (h : T '' capCone v a ⊆ R • capCone v c) :
