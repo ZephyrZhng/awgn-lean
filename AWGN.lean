@@ -4,6 +4,7 @@ import AWGN.CapRatio
 import AWGN.Channel
 import AWGN.Comparison
 import AWGN.Covering
+import AWGN.CoveringTheorem
 import AWGN.FaceSum
 import AWGN.GaussianBounds
 import AWGN.Interpolation
@@ -11,6 +12,7 @@ import AWGN.InterpolationDerivative
 import AWGN.Invariant
 import AWGN.Maximum
 import AWGN.Noise
+import AWGN.Normalization
 import AWGN.Optimum
 import AWGN.PairNoise
 import AWGN.PartialCovering
@@ -20,6 +22,8 @@ import AWGN.Radial
 import AWGN.RandomCover
 import AWGN.Regression
 import AWGN.Scalar
+import AWGN.Scale
 import AWGN.Smoothing
 import AWGN.Sphere
 import AWGN.Tangent
+import AWGN.Transfer

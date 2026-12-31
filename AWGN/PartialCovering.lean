@@ -5,10 +5,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Partial covering at bounded total area
 
-`tendsto_expected_missed` is unconditional. `CoveringUpper` names the outstanding
-quantitative converse, with uniformity in the number, heights and placement of
-caps. Its consequence for optimal coverage is proved here by squeezing between
-the random construction and the proposed upper bound.
+Independent uniform centers achieve the limiting profile in expectation.
+For the optimum we combine their lower bound with a quantitative upper bound
+uniform in the number, heights and placement of caps. The latter is proved
+in `AWGN.CoveringTheorem`.
 -/
 
 noncomputable section
@@ -51,7 +51,7 @@ theorem tendsto_coverRate : Tendsto coverRate atTop (𝓝 0) :=
   (isLittleO_log_rpow_rpow_atTop (1/2) (show (0 : ℝ) < 1/4 by norm_num)).tendsto_div_nhds_zero.comp
     tendsto_natCast_atTop_atTop
 
-/-- Open quantitative estimate of the partial covering theorem. Both the
+/-- Quantitative estimate of the partial covering theorem. Both the
 constant and the dimension cutoff precede the universal quantifier on `m`. -/
 def CoveringUpper : Prop :=
   ∀ l h : ℝ, 0 < l → l < h → h < 1 →

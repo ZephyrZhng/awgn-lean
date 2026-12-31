@@ -28,3 +28,13 @@ run_cmd do
           throwError "Disallowed axiom {ax} used by {ci.name} in {mod}"
   if proofs == 0 then throwError "No AWGN theorems found"
   logInfo m!"Axiom check passed for {declarations} declarations in {modules} modules, including {proofs} theorem declarations."
+
+-- Check the exported conclusions against the statements used in the library.
+example : AWGN.Gaussian.Comparison := AWGN.Gaussian.comparison
+example : AWGN.PartialCoveringTheorem := AWGN.partialCoveringTheorem
+
+#print axioms AWGN.Gaussian.comparison
+#print axioms AWGN.partialCoveringTheorem
+#print axioms AWGN.Channel.isGreatest_optimum
+#print axioms AWGN.Channel.fourthOrder_iff_two_sizes
+#print axioms AWGN.Scalar.scalarEstimate_of_bounds

@@ -5,8 +5,8 @@ import AWGN.PairNoise
 /-!
 # Gaussian interpolation and comparison
 
-Instead of differentiating the full joint density, differentiate the conditional
-product and integrate by parts along each Gaussian regression direction. The
+We differentiate the conditional product and integrate by parts along each
+Gaussian regression direction. The
 diagonal terms then cancel. Each remaining term is a correlation times a
 nonnegative integral over a pair of faces. The latter is bounded by the
 corresponding two-dimensional density, giving the derivative estimate and
