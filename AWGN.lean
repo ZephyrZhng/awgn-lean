@@ -1,8 +1,12 @@
 import AWGN.Achievability
 import AWGN.Averaging
+import AWGN.CapAsymptotics
 import AWGN.CapDecay
+import AWGN.CapDensity
+import AWGN.CapExpansion
 import AWGN.CapRatio
 import AWGN.Channel
+import AWGN.ChiMoments
 import AWGN.Comparison
 import AWGN.Competition
 import AWGN.Covering
@@ -19,6 +23,7 @@ import AWGN.Interpolation
 import AWGN.InterpolationDerivative
 import AWGN.Invariant
 import AWGN.LocalBounds
+import AWGN.LogTaylor
 import AWGN.Maximum
 import AWGN.MeanEstimate
 import AWGN.Noise

@@ -64,3 +64,4 @@ example (l h : ℝ) (hl : 0 < l) (hlh : l < h) (hh : h < 1)
   coveringLimit l h hl hlh hh m c t hc ht
 #print axioms AWGN.Channel.varianceEstimate
 #print axioms AWGN.Channel.maximal_error_of_scalar
+#print axioms AWGN.Scalar.capEstimate

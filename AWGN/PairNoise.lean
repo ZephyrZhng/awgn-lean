@@ -16,7 +16,7 @@ open scoped Real
 
 namespace AWGN.Gaussian
 
-private theorem density_mul_of_sq {x y u v : ℝ} (h : x^2 + y^2 = u^2 + v^2) :
+theorem density_mul_of_sq {x y u v : ℝ} (h : x^2 + y^2 = u^2 + v^2) :
     density x * density y = density u * density v := by
   simp only [density_eq]
   rw [mul_mul_mul_comm, mul_mul_mul_comm _ (Real.exp (-(u^2) / 2)), ← Real.exp_add, ← Real.exp_add]

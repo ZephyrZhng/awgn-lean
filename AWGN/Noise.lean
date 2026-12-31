@@ -58,7 +58,7 @@ private theorem prob_weighted_sum_gt (a c u : ℝ) (hc : 0 < c) :
   rfl
 
 /-- Average the conditional tail over the signal. -/
-private theorem integral_tail_affine (a c u : ℝ) (hc : 0 < c) :
+theorem integral_tail_affine (a c u : ℝ) (hc : 0 < c) :
     (∫ x, tail ((u - a * x) / c) ∂γ) = tail (u / √(a ^ 2 + c ^ 2)) := by
   let s := {z : ℝ × ℝ | u < a * z.1 + c * z.2}
   have hs : MeasurableSet s := measurableSet_lt measurable_const (by fun_prop)

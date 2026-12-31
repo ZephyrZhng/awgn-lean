@@ -68,7 +68,8 @@ open WithLp
 def density (x : Signal n) (y : Fin n → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (∏ i, gaussianPDFReal (x i) 1 (y i))
 
-private theorem density_law (x : Signal n) :
+/-- The independent Gaussian output law in coordinates, expressed relative to volume. -/
+theorem density_law (x : Signal n) :
     Measure.pi (fun i ↦ gaussianReal (x i) 1) =
       (volume : Measure (Fin n → ℝ)).withDensity (density x) := by
   apply Measure.pi_eq
