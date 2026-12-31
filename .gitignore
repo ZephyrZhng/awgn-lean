@@ -1,0 +1,7 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+/.lake/
+*.olean
+*.ilean
+.DS_Store
