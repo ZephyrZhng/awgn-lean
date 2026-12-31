@@ -2,7 +2,7 @@
 
 Lean 4 formalization of *Fourth-Order Asymptotics for the Additive White Gaussian Noise Channel*.
 
-**Both main theorems are proved in Lean.** Start with [Main.lean](AWGN/Main.lean) for the channel theorem and [CoveringTheorem.lean](AWGN/CoveringTheorem.lean) for partial covering. The two concluding geometric corollaries are separate from these theorems and are still in progress.
+**Both theorems and both geometric corollaries are proved in Lean.** Start with [Main.lean](AWGN/Main.lean) for the channel theorem and [CoveringTheorem.lean](AWGN/CoveringTheorem.lean) for partial covering.
 
 For every fixed $P>0$ and $0<\varepsilon<1$, let $z=\Phi^{-1}(\varepsilon)$. The largest feasible size $M^*$ exists and satisfies
 
@@ -28,6 +28,9 @@ All declaration names below are relative to the namespace `AWGN`.
 | Interior codeword count and transfer to equal power | [`Ball.ball` and `Ball.peak_to_equal`](AWGN/Ball.lean) |
 | Existence of the largest feasible size at positive blocklength | [`Channel.isGreatest_optimum`](AWGN/Optimum.lean) |
 | All four channel expansions | [`Channel.fourthOrderTheorem`](AWGN/Main.lean) |
+| Gap between the two minimum average errors | [`Ball.minimum_gap`](AWGN/MinimumError.lean) |
+| Shape of near-optimal codes | [`Shape.shape_of_code`](AWGN/Shape.lean) |
+| Optimal moments and normalized success above capacity | [`Strong.strong`](AWGN/Strong.lean) |
 
 ## Spherical covering
 
@@ -49,6 +52,13 @@ The proof uses normalized polar surface measure on the Euclidean sphere. [CapRat
 3. [ConeTransfer.lean](AWGN/ConeTransfer.lean) proves the likelihood formula for the output direction. [ConeMeasure.lean](AWGN/ConeMeasure.lean) constructs the finite measure with density $-g''$ and proves the endpoint identities. Fubini gives deterministic and random success from the same integral. [CoverWindow.lean](AWGN/CoverWindow.lean) and [SlopeWindow.lean](AWGN/SlopeWindow.lean) control the central interval. [PositiveGain.lean](AWGN/PositiveGain.lean) integrates the bounds.
 4. A [peak-power optimum](AWGN/BallOptimizer.lean) exists. [Reassigning one cone](AWGN/BallReplacement.lean) gives the per-message lower bound by retaining the old decisions off the cone. The [change of measure](AWGN/BallChange.lean) uses the second-moment bound $4/(nP)$ for the exceptional axial tail. The [truncated moments](AWGN/BallTruncated.lean) and [Cauchy–Schwarz](AWGN/BallCauchy.lean) contradict [stationarity](AWGN/BallStationary.lean) for a regular interior point. [BallCount.lean](AWGN/BallCount.lean) moves the remaining points to distinct unused positions on the sphere.
 5. [FinalStep.lean](AWGN/FinalStep.lean) applies integer rounding to the strongest achievability and weakest converse tests. [Main.lean](AWGN/Main.lean) supplies every estimate required by this reduction.
+
+## Geometry of decoding regions
+
+[RayGeometry.lean](AWGN/RayGeometry.lean) describes the last angle along a semicircle at which the transmitted direction wins. The [law of the scaled cap area](AWGN/RayLaw.lean) averages over the message and a uniform tangent direction. [Ray.lean](AWGN/Ray.lean) and [RaySuccess.lean](AWGN/RaySuccess.lean) prove the three ray identities, including $H(t)=\mathbb{E}[\min(t,B_n)]$ and $\mathbb{E}[B_n]=1$.
+
+* **Shape.** [Shape.lean](AWGN/Shape.lean) proves locally uniform convergence of coverage to $1-e^{-t}$ and convergence of the CDF of $B_n$ to the standard exponential CDF at every real argument. The argument uses the [weighted discrepancy](AWGN/ShapeError.lean) and a [fixed pair of midpoint secants](AWGN/ShapeSlope.lean) to show that every positive interval carries enough curvature.
+* **Above capacity.** For $0<s<1$, $q=P(1-s)^2/(1-Ps/(1+P))$ and $\log M/n\to C(P)$, [Strong.lean](AWGN/Strong.lean) proves that the optimal fractional moment and the optimal success divided by $g_q(1)$ both tend to $\Gamma(1+s)$. Both optimizations require distinct directions. [StrongProfiles.lean](AWGN/StrongProfiles.lean) integrates the optimal and random coverage profiles by dominated convergence. [TiltedRadius.lean](AWGN/TiltedRadius.lean) estimates the radial tilt by integration by parts, [StrongRatio.lean](AWGN/StrongRatio.lean) integrates the logarithmic derivative, and [RayComparison.lean](AWGN/RayComparison.lean) makes the final comparison uniform over codes.
 
 ## Reproduce the checks
 

@@ -96,3 +96,27 @@ example (P ε : ℝ) (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1)
   exact fourthOrderTheorem P ε hP hε p e
 #print axioms AWGN.Competition.sphericalCode_meanError
 #print axioms AWGN.Competition.sphericalCode_variance
+
+#print axioms AWGN.Ray.coverage_eq
+#print axioms AWGN.Ray.mean_eq_one
+#print axioms AWGN.Ray.success_eq
+#print axioms AWGN.Shape.shape_of_code
+#print axioms AWGN.Strong.ratio_power
+#print axioms AWGN.Strong.strong
+
+open MeasureTheory
+-- Expand both optimizations, including distinctness of the codewords, and
+-- the prescribed relation between the channel power and the coding rate.
+example {M : ℕ → ℕ} [∀ n, NeZero (M n)] {P s : ℝ} (hP : 0 < P)
+    (hM : Tendsto (fun n => Real.log (M n) / n) atTop (𝓝 (Real.log (1+P) / 2)))
+    (hs : s ∈ Ioo (0:ℝ) 1) :
+    let q := P * (1-s)^2 / (1 - P/(1+P)*s)
+    Tendsto (fun n => sSup ((fun v : Fin (M n) → Direction n => ∫ b, b^s ∂Ray.law v)
+      '' {v | Function.Injective v})) atTop (𝓝 (Real.Gamma (1+s))) ∧
+    Tendsto (fun n => sSup ((fun v : Fin (M n) → Direction n =>
+      1 - (nearestCode (fun i => √(n*q) • (v i : Space n))).averageError)
+      '' {v | Function.Injective v}) / Cone.g n (M n) q 1) atTop (𝓝 (Real.Gamma (1+s))) :=
+  Strong.strong hP hM hs
+#print axioms AWGN.Cone.shannon_bound
+#print axioms AWGN.Ball.eventually_injective
+#print axioms AWGN.Ball.minimum_gap
