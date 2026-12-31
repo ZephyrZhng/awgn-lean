@@ -18,6 +18,7 @@ import AWGN.CapAsymptotics
 import AWGN.CapDecay
 import AWGN.CapDensity
 import AWGN.CapExpansion
+import AWGN.CapGamma
 import AWGN.CapLogRatio
 import AWGN.CapQuantile
 import AWGN.CapRate
@@ -51,6 +52,7 @@ import AWGN.Distinct
 import AWGN.DistinctCodes
 import AWGN.Ensemble
 import AWGN.EnsembleMoments
+import AWGN.EqualWindow
 import AWGN.ExponentialMax
 import AWGN.ExponentialTail
 import AWGN.Expurgate

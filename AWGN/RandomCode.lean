@@ -1,4 +1,4 @@
-import AWGN.ManuscriptVariance
+import AWGN.VarianceDecay
 
 /-!
 # Achievability on fixed windows
@@ -19,12 +19,12 @@ variable {P ε : ℝ}
 /-- The maximal error can be brought within `O(1/n)` of the competitor mean
 at the *original* code size. The parameter `m` counts competitors. -/
 theorem maximal_error_of_scalar (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ) 1)
-    (hs : ScalarEstimate P ε) (D : ℝ) (_hD : 0 ≤ D) :
+    (hs : ScalarEstimate P ε) (D : ℝ) (hD : 0 ≤ D) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ n : ℕ in atTop, ∀ [NeZero n], ∀ m : ℕ, 0 < m →
       |Real.log ((m:ℝ)+1) - coneCenter n P ε| ≤ D →
       m+1 ∈ sizes .equal .maximal n P (meanError n m P + A/n) := by
   obtain ⟨A, hA, hmean⟩ := meanError_estimate hP hε hs (D+2)
-  obtain ⟨κ, hκ, hv⟩ := manuscriptVarianceEstimateOn hP ε (D+2)
+  obtain ⟨κ, hκ, hv⟩ := varianceEstimateOn hP ε (D+2) (by positivity)
   let L := coefficient P ε / alpha P
   have hL : 0 < L := div_pos (coefficient_pos hP _) (alpha_pos hP)
   refine ⟨2*A + 2*L + 1, by positivity, ?_⟩

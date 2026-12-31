@@ -3,9 +3,10 @@ import AWGN.TwoOutputs
 import AWGN.LocalBounds
 
 /-!
-# The two-output proof of variance decay
+# Alternative proof of variance decay by concentration of two outputs
 
-The joint win probability is bounded using the *sum* of the two normalized
+The main argument in `AWGN.VarianceDecay` averages over the second noise.
+This alternative bounds the joint win probability using the sum of the two normalized
 outputs. Its cap rate exceeds capacity. For the product of individual win
 probabilities it suffices for each cap rate to exceed half capacity.
 -/

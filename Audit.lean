@@ -1,5 +1,6 @@
 import AWGN
 import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
 
 /-!
 Walk the declarations by defining module, including private declarations and
@@ -29,11 +30,49 @@ run_cmd do
   if proofs == 0 then throwError "No AWGN theorems found"
   logInfo m!"Axiom check passed for {declarations} declarations in {modules} modules, including {proofs} theorem declarations."
 
+-- Follow references in proof bodies, including private auxiliary lemmas.
+-- This catches a change of proof even if the exported statement stays the same.
+run_cmd do
+  let env ← getEnv
+  let mut refs : NameMap (Array Name) := {}
+  for mod in env.header.moduleNames, md in env.header.moduleData do
+    unless (`AWGN).isPrefixOf mod do continue
+    for ci in md.constants do
+      if let some v := ci.value? (allowOpaque := true) then
+        refs := refs.insert ci.name v.getUsedConstants
+  let checks := [
+    (``AWGN.partialCoveringTheorem, [``AWGN.Gaussian.hasDerivAt_interpolate_edges,
+      ``AWGN.CapLogRatio.abs_capArea_sub_le, ``AWGN.CapLogRatio.coverage_exception_le]),
+    (``AWGN.Paper.random_code, [``AWGN.Chi.fine, ``AWGN.Competition.spherical_expurgation,
+      ``AWGN.Channel.variance_le_cap]),
+    (``AWGN.Channel.fourthOrderTheorem, [``AWGN.Scalar.scalarEstimate,
+      ``AWGN.Channel.variance_le_cap, ``AWGN.Cone.comparison_positive,
+      ``AWGN.Ball.replacement, ``AWGN.Ball.stationary]),
+    (``AWGN.Shape.shape_of_code, [``AWGN.Shape.weighted_error, ``AWGN.Shape.curvature_pos,
+      ``AWGN.Shape.secant]),
+    (``AWGN.Strong.strong, [``AWGN.Strong.moment_bounds, ``AWGN.Strong.upper_limit,
+      ``AWGN.Strong.lower_limit, ``AWGN.Strong.prime_ratio_eq, ``AWGN.Ray.comparison])]
+  for (root, steps) in checks do
+    let mut seen : NameSet := {}
+    let mut pending := [root]
+    while let name :: rest := pending do
+      pending := rest
+      if seen.contains name then continue
+      seen := seen.insert name
+      if let some deps := refs.find? name then
+        for dep in deps do
+          if refs.contains dep then pending := dep :: pending
+    for step in steps do
+      unless seen.contains step do
+        throwError "Review the proof guide. {root} no longer uses {step}."
+    logInfo m!"Checked {steps.length} proof dependencies of {root}."
+
 -- Check the exported conclusions against the statements used in the library.
 example : AWGN.Gaussian.Comparison := AWGN.Gaussian.comparison
 example : AWGN.PartialCoveringTheorem := AWGN.partialCoveringTheorem
 
 #print axioms AWGN.Gaussian.comparison
+#print axioms AWGN.capArea_eq_Gamma_integral
 #print axioms AWGN.partialCoveringTheorem
 #print axioms AWGN.Channel.isGreatest_optimum
 #print axioms AWGN.Channel.fourthOrder_iff_two_sizes
@@ -105,6 +144,21 @@ example (P ε : ℝ) (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1)
 #print axioms AWGN.Strong.strong
 
 open MeasureTheory
+-- The hypothesis is about the given decoder. The two conclusions concern
+-- only the nearest-neighbor geometry of its encoder.
+example {d M : ℕ → ℕ} [∀ k, NeZero (d k)] [∀ k, NeZero (M k)] {P ε : ℝ}
+    (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1) (hd : Tendsto d atTop atTop)
+    (C : ∀ k, Code (d k) (M k)) (v : ∀ k, Fin (M k) → Direction (d k))
+    (hx : ∀ᶠ k in atTop, ∀ i, (C k).encode i = √(d k * P) • (v k i : Space (d k)))
+    (hv : ∀ᶠ k in atTop, Function.Injective (C k).encode)
+    (hsize : Tendsto (fun k ↦ Real.log (M k) -
+      (coneCenter (d k) P ε - Real.eulerMascheroniConstant)) atTop (𝓝 0))
+    (he : ∀ᶠ k in atTop, (C k).averageError ≤ ε) :
+    TendstoLocallyUniformlyOn (fun k ↦ Cone.covered (v k))
+      (fun t ↦ 1 - Real.exp (-t)) atTop (Ici 0) ∧
+    ∀ t : ℝ, Tendsto (fun k ↦ cdf (Ray.law (v k)) t) atTop (𝓝 (cdf (expMeasure 1) t)) :=
+  Shape.shape_of_code hP hε hd C v hx hv hsize he
+
 -- Expand both optimizations, including distinctness of the codewords, and
 -- the prescribed relation between the channel power and the coding rate.
 example {M : ℕ → ℕ} [∀ n, NeZero (M n)] {P s : ℝ} (hP : 0 < P)
@@ -120,12 +174,16 @@ example {M : ℕ → ℕ} [∀ n, NeZero (M n)] {P s : ℝ} (hP : 0 < P)
 #print axioms AWGN.Cone.shannon_bound
 #print axioms AWGN.Ball.eventually_injective
 #print axioms AWGN.Ball.minimum_gap
+#print axioms AWGN.Ball.equal_minimum_estimate
 #print axioms AWGN.Cone.optimum_le_coneSize
 #print axioms AWGN.Thresholds.cone_geometry
 #print axioms AWGN.Thresholds.random_greatest
 #print axioms AWGN.Thresholds.taricco_gap
 #print axioms AWGN.Paper.random_code
+#print axioms AWGN.Paper.message_variance
+#print axioms AWGN.Paper.comparison_integrable
 #print axioms AWGN.Paper.comparison
+#print axioms AWGN.Paper.comparison_le
 #print axioms AWGN.Paper.positive_part
 #print axioms AWGN.Paper.cone_gap
 #print axioms AWGN.Paper.random_gap

@@ -4,8 +4,9 @@ import AWGN.CapAsymptotics
 # The exponential rates of cap areas and message counts
 
 The log-cap formula gives the pointwise decay rate. At the typical output
-cosine it equals capacity. At the cosine obtained by adding the two output
-directions the paper computes a strictly larger rate.
+cosine it equals capacity. A higher cosine gives the exceptional cap used
+in the variance bound. The alternative two-output proof uses the particular
+cosine obtained by adding the two output directions.
 -/
 
 noncomputable section
@@ -73,6 +74,14 @@ theorem tendsto_capRate {c : ℝ} (hc : 0 < c) (hc' : c < 1) :
 theorem typicalCosine_mem {P : ℝ} (hP : 0 < P) : typicalCosine P ∈ Ioo (0:ℝ) 1 := by
   unfold typicalCosine
   exact ⟨by positivity, (Real.sqrt_lt (by positivity) zero_le_one).mpr (by rw [one_pow]; exact (div_lt_one (by positivity)).mpr (by linarith))⟩
+
+/-- A strictly higher positive cap threshold gives a strictly larger decay rate. -/
+theorem Cone.capRate_lt {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
+    capRate a < capRate b := by
+  have h := Real.log_lt_log (show 0 < 1-b^2 by nlinarith)
+    (show 1-b^2 < 1-a^2 by nlinarith)
+  unfold capRate
+  linarith
 
 theorem jointCosine_mem {P : ℝ} (hP : 0 < P) : jointCosine P ∈ Ioo (0:ℝ) 1 := by
   obtain ⟨ha,hb⟩ := typicalCosine_mem hP

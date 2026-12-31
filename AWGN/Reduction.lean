@@ -1,4 +1,4 @@
-import AWGN.ManuscriptVariance
+import AWGN.VarianceDecay
 import AWGN.StudentEstimate
 import AWGN.RandomCode
 
@@ -36,7 +36,7 @@ theorem fourthOrder_of_peak {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ
     (hPeak : PeakEstimate P ε) : ∀ p e, FourthOrder p e P ε := by
   apply fourthOrder_of_localErrorBounds hP
   exact localErrorBounds_of_estimates hP hε (Scalar.scalarEstimate hP hε)
-    (manuscriptVarianceEstimate hP ε) hPeak
+    (varianceEstimate hP ε) hPeak
 
 theorem fourthOrderTheorem_of_peak
     (h : ∀ P ε : ℝ, 0 < P → ε ∈ Ioo (0 : ℝ) 1 → PeakEstimate P ε) :

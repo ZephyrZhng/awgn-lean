@@ -18,13 +18,6 @@ open Channel
 
 variable {P : ℝ}
 
-theorem capRate_lt {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
-    capRate a < capRate b := by
-  have h := Real.log_lt_log (show 0 < 1-b^2 by nlinarith)
-    (show 1-b^2 < 1-a^2 by nlinarith)
-  unfold capRate
-  linarith
-
 theorem window_size (hP : 0 < P) (ε D : ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → |Real.log M - coneCenter n P ε| ≤ D →
       Real.log n ≤ M := by

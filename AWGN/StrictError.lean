@@ -21,7 +21,7 @@ theorem strict_error (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1) :
       center n P ε - D * remainder n ≤ Real.log M ∧
       ∃ C : Code n M, C.meetsPower .equal P ∧ ∀ i, C.error i < ε := by
   obtain ⟨A,hA,h⟩ := localErrorBounds_of_estimates hP hε (scalarEstimate hP hε)
-    (manuscriptVarianceEstimate hP ε) (peakEstimate hP hε)
+    (varianceEstimate hP ε) (peakEstimate hP hε)
   have ht : Tendsto (fun n => (A + 3) * remainder n) atTop (𝓝 0) := by
     simpa using tendsto_remainder.const_mul (A+3)
   refine ⟨A+3,by positivity,?_⟩

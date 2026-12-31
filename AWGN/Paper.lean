@@ -5,6 +5,8 @@ import AWGN.RandomThreshold
 import AWGN.Reduction
 import AWGN.ConeComparison
 import AWGN.ConeFunction
+import AWGN.EnsembleMoments
+import AWGN.VarianceDecay
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 
 /-!
@@ -23,6 +25,16 @@ namespace AWGN.Paper
 open Channel Scalar Cone Thresholds
 
 variable {P ε : ℝ} {n M : ℕ}
+
+/-- A finite-blocklength bound for each message of the random code, with
+the variance taken over the codebook and the actual nearest decoder. -/
+theorem message_variance [NeZero n] {m : ℕ} {c : ℝ} (hn : 2 ≤ n)
+    (hP : 0 < P) (hc : c < 1) (i : Fin (m + 1)) :
+    ProbabilityTheory.variance (fun v ↦ (Competition.sphericalCode P v).error i)
+        (Measure.pi (fun _ : Fin (m+1) ↦ uniform n)) ≤
+      Real.exp (-(P * (1 - c) / 4) * n) + m * capArea n c := by
+  rw [Competition.sphericalCode_variance hn hP i]
+  exact variance_le_cap hP hc m
 
 /-- The random code lemma, including expurgation back to the original size. -/
 theorem random_code (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1) {D : ℝ} (hD : 0 < D) :
@@ -74,6 +86,34 @@ theorem curvature_integral [NeZero M] (hn : 2 ≤ n) (P : ℝ) (f : ℝ → ℝ)
   rw [ENNReal.toReal_ofReal (neg_nonneg.mpr (deriv_gPrime_nonpos hn P ht)), smul_eq_mul,
     (second_derivative hn P ht).1.deriv, mul_comm]
 
+/-- Change of density for integrability as well as for integrals.
+No regularity of the second derivative at the two endpoints is required. -/
+theorem curvature_integrable [NeZero M] (hn : 2 ≤ n) (P : ℝ) {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Icc (0:ℝ) M) (curvature n M P)) :
+    IntegrableOn (fun t => f t * (-deriv (deriv (g n M P)) t)) (Ioo (0:ℝ) M) := by
+  rw [IntegrableOn, Measure.restrict_eq_self_of_ae_mem (ae_mem_Icc_curvature n M P),
+    curvature, integrable_withDensity_iff_integrable_smul'
+      (show Measurable (fun x => -deriv (gPrime n M P) x) from
+        (measurable_deriv _).neg).ennreal_ofReal
+      (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)] at hf
+  apply hf.congr
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+  rw [ENNReal.toReal_ofReal (neg_nonneg.mpr (deriv_gPrime_nonpos hn P ht)), smul_eq_mul,
+    (second_derivative hn P ht).1.deriv, mul_comm]
+
+/-- Both ordinary Lebesgue integrals in the comparison lemma are finite. -/
+theorem comparison_integrable [NeZero M] (hn : 2 ≤ n) (P : ℝ) (v : Fin M → Direction n) :
+    IntegrableOn (fun t => (covered v t - baseline M t) * (-deriv (deriv (g n M P)) t))
+        (Ioo (0:ℝ) M) ∧
+    IntegrableOn (fun t => max (covered v t - baseline M t) 0 * (-deriv (deriv (g n M P)) t))
+        (Ioo (0:ℝ) M) := by
+  haveI : NeZero n := ⟨by omega⟩
+  haveI := isFiniteMeasure_curvature (M := M) hn P
+  have hi : IntegrableOn (fun t => covered v t - baseline M t)
+      (Icc (0:ℝ) M) (curvature n M P) :=
+    (integrable_covered v _).sub (integrable_baseline _ _)
+  exact ⟨curvature_integrable hn P hi, curvature_integrable hn P hi.pos_part⟩
+
 /-- Signed comparison for the maximum-likelihood code with directions v. -/
 theorem comparison [NeZero M] (hn : 2 ≤ n) (hP : 0 < P) (v : Fin M → Direction n) :
     ensembleError n M P - (nearestCode (fun i => √(n*P) • (v i : Space n))).averageError =
@@ -84,6 +124,14 @@ theorem comparison [NeZero M] (hn : 2 ≤ n) (hP : 0 < P) (v : Fin M → Directi
   | succ m =>
     rw [ensembleError_eq hn hP, comparison_identity hn hP]
     exact curvature_integral hn P _
+
+/-- A decoder with the same encoder can only reduce the gain in average success. -/
+theorem comparison_le [NeZero M] (hn : 2 ≤ n) (hP : 0 < P) (v : Fin M → Direction n)
+    (C : Code n M) (hv : ∀ i, C.encode i = √(n*P) • (v i : Space n)) :
+    ensembleError n M P - C.averageError ≤
+      ∫ t in Ioo (0:ℝ) M, (covered v t - baseline M t) * (-deriv (deriv (g n M P)) t) := by
+  rw [← comparison hn hP v, ← funext hv]
+  exact sub_le_sub_left C.nearest_averageError_le _
 
 theorem positive_part (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1) (D : ℝ) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ n : ℕ in atTop, ∀ (M : ℕ) [NeZero M],
