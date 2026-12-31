@@ -47,6 +47,8 @@ import AWGN.Covered
 import AWGN.Covering
 import AWGN.CoveringTheorem
 import AWGN.Decoder
+import AWGN.Distinct
+import AWGN.DistinctCodes
 import AWGN.Ensemble
 import AWGN.EnsembleMoments
 import AWGN.ExponentialMax
@@ -102,6 +104,7 @@ import AWGN.Smooth2
 import AWGN.Smoothing
 import AWGN.Sphere
 import AWGN.SphericalCode
+import AWGN.StrictError
 import AWGN.Strong
 import AWGN.StrongKernel
 import AWGN.StrongMoment

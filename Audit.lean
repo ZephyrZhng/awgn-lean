@@ -137,3 +137,5 @@ example {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1)
     Tendsto (fun n => Real.log (optimum p e n P ε) - Real.log (Thresholds.randomSize n P ε))
       atTop (𝓝 0) :=
   ⟨Paper.cone_gap hP hε p e, Paper.random_gap hP hε p e⟩
+#print axioms AWGN.Channel.fourthOrder_distinct
+#print axioms AWGN.Strong.above_capacity

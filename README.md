@@ -21,7 +21,7 @@ $$
 \log M^*-\log M_{\rm rc} \longrightarrow 0.
 $$
 
-Here $M_{\rm cone}$ is the reciprocal solid angle at the target success probability, and $M_{\rm rc}$ is the largest message count meeting the expected average error target under independent uniform spherical coding.
+Here $M_{\rm cone}$ is the reciprocal normalized solid angle at the target success probability, and $M_{\rm rc}$ is the largest message count meeting the expected average error target under independent uniform spherical coding.
 
 ## Proof guide
 
@@ -45,6 +45,10 @@ All declaration names below are relative to the namespace `AWGN`.
 | Gap between the two minimum average errors | [`Ball.minimum_gap`](AWGN/MinimumError.lean) |
 | Shape of near-optimal codes | [`Shape.shape_of_code`](AWGN/Shape.lean) |
 | Optimal moments and normalized success above capacity | [`Strong.strong`](AWGN/Strong.lean) |
+
+### Code conventions
+
+A measurable decoder represents its cells by the inverse images of the message indices. The base model permits repeated words and empty cells. [DistinctCodes.lean](AWGN/DistinctCodes.lean) proves the same expansion with an injective encoder and a surjective decoder. The [strict error margin](AWGN/StrictError.lean) lets us [perturb the codewords](AWGN/Distinct.lean) on the sphere while preserving the decoder. [BallDistinct.lean](AWGN/BallDistinct.lean) also proves that every optimal peak-power code in the relevant window eventually has distinct codewords and nonempty cells.
 
 ## Spherical covering
 

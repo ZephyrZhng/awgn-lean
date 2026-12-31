@@ -7,8 +7,8 @@ import Mathlib.Probability.Distributions.Gaussian.Multivariate
 # The finite-blocklength Gaussian channel
 
 `FourthOrderTheorem` states the manuscript's channel theorem as a proposition.
-The reductions at the end separate the two operational bounds that remain to be
-proved. Each decoder represents a Borel partition by its fibers. The noise has
+The reductions at the end separate achievability from the converse.
+Module `AWGN.Main` proves the theorem. Each decoder represents a Borel partition by its fibers. The noise has
 the same law conditional on every message, implementing independence directly.
 -/
 
@@ -301,7 +301,7 @@ theorem optimumWithin_of_bounds {target radius : ℝ}
   · exact sub_le_comm.mp (hml.trans (Real.log_le_log
       (Nat.cast_pos.mpr hm.1) (Nat.cast_le.mpr (hopt.2 hm'))))
 
-/-- The two operational estimates still needed in the proof. The achievability
+/-- The two extremal estimates used in the proof. The achievability
 bound only calls for one code at each sufficiently large blocklength. -/
 def ExtremalBounds (P ε : ℝ) : Prop :=
   ∃ D : ℝ, 0 < D ∧ ∀ᶠ n : ℕ in atTop,

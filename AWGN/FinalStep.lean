@@ -110,8 +110,8 @@ theorem fourthOrder_of_localErrorBounds (hP : 0 < P) (h : LocalErrorBounds P ε)
     exact (not_lt_of_ge (hmin.trans hmax))
       (lt_add_of_pos_right _ (mul_pos hs (by linarith only [hL, hb])))
 
-/-- Global form of the reduction. The only outstanding input here is a
-pair of uniform estimates in a fixed neighborhood of the transition. -/
+/-- Global reduction using uniform estimates in a fixed neighborhood of
+the transition. Module `AWGN.Main` supplies these estimates. -/
 theorem fourthOrderTheorem_of_localErrorBounds
     (h : ∀ P ε : ℝ, 0 < P → ε ∈ Ioo (0 : ℝ) 1 → LocalErrorBounds P ε) :
     FourthOrderTheorem :=

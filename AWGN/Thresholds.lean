@@ -18,7 +18,7 @@ open Competition Channel Scalar
 
 variable {n M : ℕ} {P ε x : ℝ}
 
-private theorem rounding (hn : 2 ≤ n) (hx : Real.log n + 1 ≤ x)
+theorem rounding (hn : 2 ≤ n) (hx : Real.log n + 1 ≤ x)
     (hl : Real.exp x ≤ M + 1) (hu : (M : ℝ) ≤ Real.exp x + 1) :
     2 ≤ M ∧ |Real.log M - x| ≤ 1 / √n := by
   have hn' : 2 ≤ (n : ℝ) := by exact_mod_cast hn

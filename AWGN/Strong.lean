@@ -31,6 +31,18 @@ def bestSuccess (n m : ℕ) [NeZero m] (q : ℝ) :=
 
 variable {n m : ℕ} [NeZero m] {P s q : ℝ}
 
+/-- The selected channel power puts the limiting code rate strictly above capacity. -/
+theorem above_capacity (hP : 0 < P) (hs : s ∈ Ioo (0:ℝ) 1) :
+    0 < power P s ∧ power P s < P ∧ capacity (power P s) < capacity P := by
+  have hq := power_pos hP hs
+  have hβ : P/(1+P) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+  have h : P/(1+P)*s < s := by simpa using mul_lt_mul_of_pos_right hβ hs.1
+  have hlt : power P s < P := by
+    rw [power, div_lt_iff₀ (show 0 < 1 - P/(1+P)*s by linarith [hs.2])]
+    exact mul_lt_mul_of_pos_left (by nlinarith [hs.1,hs.2]) hP
+  exact ⟨hq,hlt,div_lt_div_of_pos_right (Real.log_lt_log (by positivity)
+    (by linarith : 1 + power P s < 1 + P)) (by norm_num)⟩
+
 theorem moment_upper (hn : 2 ≤ n) (hs : s ∈ Ioo (0:ℝ) 1)
     (v : Fin m → Direction n) (hv : Function.Injective v) :
     moment v s ≤ transform s (upper n m) := by
