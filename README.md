@@ -2,23 +2,32 @@
 
 Lean 4 formalization of *Fourth-Order Asymptotics for the Additive White Gaussian Noise Channel*.
 
-**The partial covering theorem is proved. The fourth-order channel expansion remains open.**
-The [channel reduction](AWGN/Reduction.lean) identifies three remaining estimates and proves that together they imply the expansion for all four combinations of constraints.
+**Both main theorems are proved in Lean.** Start with [Main.lean](AWGN/Main.lean) for the channel theorem and [CoveringTheorem.lean](AWGN/CoveringTheorem.lean) for partial covering. The two concluding geometric corollaries are separate from these theorems and are still in progress.
 
-## What Lean proves
+For every fixed $P>0$ and $0<\varepsilon<1$, let $z=\Phi^{-1}(\varepsilon)$. The largest feasible size $M^*$ exists and satisfies
 
-| Result | Status and entry point |
+$$
+\log M^* = n C(P) + \sqrt{n V(P)}\,z + \tfrac12\log n
++ K(P,z) - \gamma + O\!\left(\frac{(\log n)^{3/2}}{n^{1/4}}\right).
+$$
+
+Here $C(P)=\tfrac12\log(1+P)$ and $V(P)=P(P+2)/(2(1+P)^2)$. The logarithm is natural. The result covers equal or peak energy per codeword, each paired with average or maximal error. [Channel.lean](AWGN/Channel.lean) defines the AWGN experiment, decoder, feasible sizes and exact constant $K$. [Audit.lean](Audit.lean) checks the formula again with the centering, constant and remainder written out explicitly.
+
+## Proof guide
+
+All declaration names below are relative to the namespace `AWGN`.
+
+| Manuscript result | Lean proof |
 | --- | --- |
-| Gaussian comparison, including singular joint laws | Proved in [`Gaussian.comparison`](AWGN/Interpolation.lean) |
-| Quantitative spherical covering bound and limiting optimal coverage | Proved in [`partialCoveringTheorem`](AWGN/CoveringTheorem.lean) |
-| Existence of the largest feasible message count at every positive blocklength | Proved in [`Channel.isGreatest_optimum`](AWGN/Optimum.lean) |
-| Measurable nearest-neighbor decoding and optimality for a fixed encoder | Proved in [`Channel.Code.nearest_averageError_le`](AWGN/Decoder.lean) |
-| Random spherical competition and the exponential maximum | Exact identity in [`Competition.meanError_eq_exponentialMax`](AWGN/Competition.lean) and expectation equal to the harmonic number in [`ExponentialMax.mean`](AWGN/ExponentialMax.lean) |
-| Exponential decay of the single-message variance on every fixed window | Proved in [`Channel.varianceEstimateOn`](AWGN/VarianceDecay.lean) |
-| Mean error expansion and maximal-error achievability within $O(1/n)$ of the competitor mean | Conditional on the scalar CDF estimate in [`Competition.meanError_estimate`](AWGN/MeanEstimate.lean) and [`Channel.maximal_error_of_scalar`](AWGN/RandomCode.lean) |
-| Fourth-order channel expansion | Stated in [`Channel.FourthOrderTheorem`](AWGN/Channel.lean). The [conditional proof](AWGN/Reduction.lean) has three explicit hypotheses |
-
-All names in the table are under `AWGN`. The manuscript's two concluding corollaries have not been formalized.
+| Gaussian comparison, including singular joint laws | [`Gaussian.comparison`](AWGN/Interpolation.lean) |
+| Spherical covering bound and limiting optimal coverage | [`partialCoveringTheorem`](AWGN/CoveringTheorem.lean) |
+| Uniform scalar CDF estimate | [`Scalar.scalarEstimate`](AWGN/StudentEstimate.lean) |
+| Random code mean and maximal-error achievability | [`Channel.random_mean` and `Channel.random_maximal`](AWGN/Reduction.lean) |
+| Two-output variance estimate | [`Channel.manuscriptVarianceEstimateOn`](AWGN/ManuscriptVariance.lean) |
+| Equal-power identity, positive part and converse | [`Cone.comparison_identity`, `comparison_positive` and `equal_converse`](AWGN/ConeComparison.lean) |
+| Interior codeword count and transfer to equal power | [`Ball.ball` and `Ball.peak_to_equal`](AWGN/Ball.lean) |
+| Existence of the largest feasible size at positive blocklength | [`Channel.isGreatest_optimum`](AWGN/Optimum.lean) |
+| All four channel expansions | [`Channel.fourthOrderTheorem`](AWGN/Main.lean) |
 
 ## Spherical covering
 
@@ -33,31 +42,13 @@ The constant and the dimension cutoff precede the choice of the number, position
 
 The proof uses normalized polar surface measure on the Euclidean sphere. [CapRatio.lean](AWGN/CapRatio.lean) bounds changes in cap area by compressing and translating solid cones. [Invariant.lean](AWGN/Invariant.lean) proves rotation invariance, uniformity of the perturbed direction and independence from its length. [Normalization.lean](AWGN/Normalization.lean) bounds the resulting error relative to each cap's area. [Averaging.lean](AWGN/Averaging.lean) uses only the first moment of the conditional tail sum. For the matching lower bound, [Covering.lean](AWGN/Covering.lean) uses independent centers and proves attainment by upper semicontinuity.
 
-## The remaining channel proof
+## Channel argument
 
-For fixed $P>0$ and $0<\varepsilon<1$, the target is
-
-$$
-\log M^\star=nC(P)+\sqrt{nV(P)}\,\Phi^{-1}(\varepsilon)+\tfrac12\log n
-+K(P,\varepsilon)-\gamma
-+O\left(\frac{(\log n)^{3/2}}{n^{1/4}}\right).
-$$
-
-[Channel.lean](AWGN/Channel.lean) defines codes, Borel decoders, the Gaussian noise law, equal and peak per-codeword power, and average and maximal errors. It defines the centering constant and proves the inverse-CDF identities. [FinalStep.lean](AWGN/FinalStep.lean) handles integer message counts and passes from the two extremal criteria to all four.
-
-The three inputs to [`Channel.fourthOrder_of_estimates`](AWGN/Reduction.lean) are the next proof obligations.
-
-1. [`Scalar.StudentEstimate`](AWGN/Scalar.lean) gives the noncentral Student CDF expansion with uniform error $O((1+b^2)/n)$ on logarithmic windows.
-2. [`Scalar.CapEstimate`](AWGN/Scalar.lean) gives the log-cap expansion at the corresponding thresholds with uniform error $O((1+b^2)/\sqrt n)$. The geometric cap ratios used for covering suffice for normalization, while this step needs the sharp scalar constants.
-3. [`Channel.PeakEstimate`](AWGN/LocalBounds.lean) compares every peak-power code's average error with the random spherical competitor mean on a fixed window. This includes the work of the manuscript's equal-power comparison and ball lemmas. The passage from the proved covering theorem to this operational converse remains open.
-
-In the ensemble modules, $m$ denotes the number of competitors, so the code has $m+1$ messages. A tie counts against the transmitted message in the competitor event. The actual decoder breaks ties by the least index. [SphericalCode.lean](AWGN/SphericalCode.lean) proves pointwise domination, and [Ensemble.lean](AWGN/Ensemble.lean) transports each message to a fixed transmitted pole.
-
-### A shorter variance argument
-
-[VarianceBound.lean](AWGN/VarianceBound.lean) retains the factor $(1-p)^{m-1}$ when bounding the difference of two success probabilities raised to the power $m$. Here $p$ is the probability that one competitor wins at the first noise sample. Averaging the two-sample intersection over the second noise gives at most $dp+\mu(B)$ if each competitor outside $B$ wins with noise probability at most $d$. Since $mp(1-p)^{m-1}\le1$, the variance is at most $d+m\mu(B)$.
-
-Take $B$ to be a cap about the transmitted pole. [Rare.lean](AWGN/Rare.lean) gives $d=\exp(-nP(1-c)/4)$ for cap height $c$. [SmallCap.lean](AWGN/SmallCap.lean) allows the exponential decay rate of $\mu(B)$ to exceed any fixed codebook growth rate by choosing $c$ sufficiently close to one. This proves exponential variance decay without a separate concentration theorem for the angle between the two outputs.
+1. [CapAsymptotics.lean](AWGN/CapAsymptotics.lean) proves the cap integration-by-parts estimate and controls its normalizing constant with Gaussian radial moments. [ChiInterpolation.lean](AWGN/ChiInterpolation.lean) interpolates between the centered transverse energy and a standard Gaussian. The [Student expansion](AWGN/StudentEstimate.lean) and [cap expansion](AWGN/CapExpansion.lean) yield the scalar estimate on logarithmic windows.
+2. [Competition.lean](AWGN/Competition.lean) represents the mean using the maximum of $m$ independent exponentials, where $m+1$ is the number of messages. Its [harmonic-number formula](AWGN/ExponentialMax.lean) produces the Euler constant. The competitor event counts ties as losses and bounds the error of the [measurable nearest decoder](AWGN/Decoder.lean). [EnsembleMoments.lean](AWGN/EnsembleMoments.lean) proves equality almost surely and identifies the mean and variance for the actual decoder. The [two-output proof](AWGN/TwoOutputs.lean) and [concentration estimates](AWGN/Concentration.lean) give exponential variance decay before [expurgation](AWGN/RandomCode.lean). [VarianceDecay.lean](AWGN/VarianceDecay.lean) retains an independent shorter proof.
+3. [ConeTransfer.lean](AWGN/ConeTransfer.lean) proves the likelihood formula for the output direction. [ConeMeasure.lean](AWGN/ConeMeasure.lean) constructs the finite measure with density $-g''$ and proves the endpoint identities. Fubini gives deterministic and random success from the same integral. [CoverWindow.lean](AWGN/CoverWindow.lean) and [SlopeWindow.lean](AWGN/SlopeWindow.lean) control the central interval. [PositiveGain.lean](AWGN/PositiveGain.lean) integrates the bounds.
+4. A [peak-power optimum](AWGN/BallOptimizer.lean) exists. [Reassigning one cone](AWGN/BallReplacement.lean) gives the per-message lower bound by retaining the old decisions off the cone. The [change of measure](AWGN/BallChange.lean) uses the second-moment bound $4/(nP)$ for the exceptional axial tail. The [truncated moments](AWGN/BallTruncated.lean) and [Cauchy–Schwarz](AWGN/BallCauchy.lean) contradict [stationarity](AWGN/BallStationary.lean) for a regular interior point. [BallCount.lean](AWGN/BallCount.lean) moves the remaining points to distinct unused positions on the sphere.
+5. [FinalStep.lean](AWGN/FinalStep.lean) applies integer rounding to the strongest achievability and weakest converse tests. [Main.lean](AWGN/Main.lean) supplies every estimate required by this reduction.
 
 ## Reproduce the checks
 

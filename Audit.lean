@@ -72,3 +72,27 @@ example (l h : ℝ) (hl : 0 < l) (hlh : l < h) (hh : h < 1)
 #print axioms AWGN.Cone.comparison_identity
 #print axioms AWGN.Cone.comparison_positive
 #print axioms AWGN.Cone.equal_converse
+
+#print axioms AWGN.Ball.ball
+#print axioms AWGN.Channel.peakEstimate
+#print axioms AWGN.Channel.fourthOrderTheorem
+
+-- State the bound without using any of the named expansion, center,
+-- remainder, normal quantile, or asymptotic-optimum definitions.
+open AWGN.Channel ProbabilityTheory
+example (P ε : ℝ) (hP : 0 < P) (hε : ε ∈ Ioo (0:ℝ) 1)
+    (z : ℝ) (hz : cdf (gaussianReal 0 1) z = ε)
+    (p : PowerConstraint) (e : ErrorCriterion) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ,
+      IsGreatest (sizes p e n P ε) M ∧
+      |Real.log M - (n * (Real.log (1+P) / 2) +
+        √(n * (P * (P+2) / (2*(P+1)^2))) * z + Real.log n / 2 +
+        ((P^3 + 4*P^2 + 6*P + 6) / (6*(1+P)^2*(P+2)) * z^2 +
+          P*(5*P+9) / (6*(1+P)*(P+2)) + Real.log (2*π*P/(1+P)^2)/2)
+        - Real.eulerMascheroniConstant)| ≤
+          D * (Real.log n ^ (3/2 : ℝ) / (n:ℝ) ^ (1/4 : ℝ)) := by
+  have he : normalQuantile ε = z := by rw [← hz]; exact normalQuantile_normalCDF z
+  rw [← he]
+  exact fourthOrderTheorem P ε hP hε p e
+#print axioms AWGN.Competition.sphericalCode_meanError
+#print axioms AWGN.Competition.sphericalCode_variance
