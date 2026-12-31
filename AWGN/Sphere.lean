@@ -8,7 +8,7 @@ import Mathlib.Probability.ConditionalProbability
 
 We normalize the polar-coordinate surface measure on the actual unit sphere.
 Independence of the pole follows from a reflection of the two solid cones.
-A dimension-dependent bound follows by counting how many standard basis caps
+Module `AWGN.CapDecay` then counts how many standard basis caps
 can contain a single direction. It suffices for the random covering limit.
 -/
 

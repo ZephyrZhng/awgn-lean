@@ -1,4 +1,12 @@
+import AWGN.CapDecay
+import AWGN.Channel
+import AWGN.Covering
+import AWGN.GaussianBounds
 import AWGN.Maximum
+import AWGN.Noise
+import AWGN.Optimum
+import AWGN.PartialCovering
 import AWGN.Products
 import AWGN.RandomCover
+import AWGN.Smoothing
 import AWGN.Sphere
