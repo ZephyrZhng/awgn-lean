@@ -40,7 +40,7 @@ example : AWGN.PartialCoveringTheorem := AWGN.partialCoveringTheorem
 #print axioms AWGN.Scalar.scalarEstimate_of_bounds
 #print axioms AWGN.Competition.meanError_eq_exponentialMax
 #print axioms AWGN.Competition.spherical_expurgation
-#print axioms AWGN.Channel.fourthOrderTheorem_of_estimates
+#print axioms AWGN.Channel.fourthOrderTheorem_of_peak
 
 -- Re-state the two results without the named propositions. Here the order
 -- of quantifiers is important. In particular A cannot depend on m.
@@ -65,3 +65,6 @@ example (l h : ℝ) (hl : 0 < l) (hlh : l < h) (hh : h < 1)
 #print axioms AWGN.Channel.varianceEstimate
 #print axioms AWGN.Channel.maximal_error_of_scalar
 #print axioms AWGN.Scalar.capEstimate
+#print axioms AWGN.Scalar.scalarEstimate
+#print axioms AWGN.Channel.random_mean
+#print axioms AWGN.Channel.random_maximal

@@ -1,36 +1,46 @@
-import AWGN.CapExpansion
 import AWGN.VarianceDecay
+import AWGN.StudentEstimate
+import AWGN.RandomCode
 
 /-!
-# Two open estimates for the fourth-order channel theorem
+# Reduction of the fourth-order channel theorem to the peak-power converse
 
-This file is the entry point for the remaining channel work. Each estimate is
-a proposition about an explicitly defined probability or a class of codes.
-Both are hypotheses. The proof from them to the final expansion includes
-the passage to maximal error and rounding of the message count.
+The scalar estimate and the variance estimate are now theorems. The remaining
+input `PeakEstimate` bounds average error for arbitrary peak-power codes
+relative to the random spherical competitor mean.
 -/
 
-open Set
+open Set Filter
 
 namespace AWGN.Channel
 
-/-- Conditional reduction at a fixed power and error probability. -/
-theorem fourthOrder_of_estimates {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ) 1)
-    (hStudent : Scalar.StudentEstimate P ε)
-    (hPeak : PeakEstimate P ε) :
-    ∀ p e, FourthOrder p e P ε := by
-  apply fourthOrder_of_localErrorBounds hP
-  exact localErrorBounds_of_estimates hP hε
-    (Scalar.scalarEstimate_of_bounds hP hStudent (Scalar.capEstimate hP ε)) (varianceEstimate hP ε) hPeak
+/-- The random-coding expansion on every fixed window. The argument `m`
+counts the competitors of the transmitted point. -/
+theorem random_mean {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ) 1) (D : ℝ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ n : ℕ in atTop, ∀ [NeZero n], ∀ m : ℕ, 0 < m →
+      |Real.log ((m:ℝ)+1) - coneCenter n P ε| ≤ D →
+      |Competition.meanError n m P -
+        (ε + Scalar.slope n P ε * (Real.log ((m:ℝ)+1) - center n P ε))| ≤ A/n :=
+  Competition.meanError_estimate hP hε (Scalar.scalarEstimate hP hε) D
 
-/-- The global statement follows if both estimates hold for each fixed
-`P > 0` and `0 < ε < 1`. No uniformity in these two parameters is required. -/
-theorem fourthOrderTheorem_of_estimates
-    (h : ∀ P ε : ℝ, 0 < P → ε ∈ Ioo (0 : ℝ) 1 →
-      Scalar.StudentEstimate P ε ∧ PeakEstimate P ε) :
-    FourthOrderTheorem := by
-  intro P ε hP hε
-  obtain ⟨hs, hp⟩ := h P ε hP hε
-  exact fourthOrder_of_estimates hP hε hs hp
+/-- Maximal error at the original size after expurgation. -/
+theorem random_maximal {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ) 1)
+    (D : ℝ) (hD : 0 ≤ D) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ᶠ n : ℕ in atTop, ∀ [NeZero n], ∀ m : ℕ, 0 < m →
+      |Real.log ((m:ℝ)+1) - coneCenter n P ε| ≤ D →
+      m+1 ∈ sizes .equal .maximal n P (Competition.meanError n m P + A/n) :=
+  maximal_error_of_scalar hP hε (Scalar.scalarEstimate hP hε) D hD
+
+/-- Conditional reduction at fixed power and error probability. -/
+theorem fourthOrder_of_peak {P ε : ℝ} (hP : 0 < P) (hε : ε ∈ Ioo (0 : ℝ) 1)
+    (hPeak : PeakEstimate P ε) : ∀ p e, FourthOrder p e P ε := by
+  apply fourthOrder_of_localErrorBounds hP
+  exact localErrorBounds_of_estimates hP hε (Scalar.scalarEstimate hP hε)
+    (varianceEstimate hP ε) hPeak
+
+theorem fourthOrderTheorem_of_peak
+    (h : ∀ P ε : ℝ, 0 < P → ε ∈ Ioo (0 : ℝ) 1 → PeakEstimate P ε) :
+    FourthOrderTheorem :=
+  fun P ε hP hε => fourthOrder_of_peak hP hε (h P ε hP hε)
 
 end AWGN.Channel
