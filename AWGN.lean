@@ -1,3 +1,4 @@
+import AWGN.Averaging
 import AWGN.CapDecay
 import AWGN.CapRatio
 import AWGN.Channel
@@ -5,12 +6,17 @@ import AWGN.Comparison
 import AWGN.Covering
 import AWGN.FaceSum
 import AWGN.GaussianBounds
+import AWGN.Interpolation
+import AWGN.InterpolationDerivative
+import AWGN.Invariant
 import AWGN.Maximum
 import AWGN.Noise
 import AWGN.Optimum
 import AWGN.PairNoise
 import AWGN.PartialCovering
+import AWGN.Perturb
 import AWGN.Products
+import AWGN.Radial
 import AWGN.RandomCover
 import AWGN.Regression
 import AWGN.Scalar

@@ -58,7 +58,8 @@ theorem continuousAt_interpolate_one [IsProbabilityMeasure μ] (hm : StandardMar
     rw [ae_all_iff]
     intro i
     haveI : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
-    apply ae_of_ae_map (f := fun x : Fin m → ℝ => x i) (measurable_pi_apply i).aemeasurable (p := fun t => t ≠ u i)
+    apply ae_of_ae_map (f := fun x : Fin m → ℝ => x i)
+      (measurable_pi_apply i).aemeasurable (p := fun t => t ≠ u i)
     rw [hm i]
     exact Measure.ae_ne _ _
   apply (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp
@@ -117,7 +118,8 @@ theorem corr_comm (μ : Measure (Fin m → ℝ)) (i j : Fin m) : corr μ i j = c
 theorem StandardMarginals.neg_one_le_corr (hm : StandardMarginals μ) (i j : Fin m) :
     -1 ≤ corr μ i j := by
   have hmul : Integrable (fun x => x i * x j) μ := (hm.memLp_two i).integrable_mul (hm.memLp_two j)
-  have h := integral_mono (hmul.neg) (((hm.memLp_two i).integrable_sq.add (hm.memLp_two j).integrable_sq).div_const 2)
+  have h := integral_mono hmul.neg
+    (((hm.memLp_two i).integrable_sq.add (hm.memLp_two j).integrable_sq).div_const 2)
     (show ∀ x : Fin m → ℝ, -(x i * x j) ≤ (x i ^ 2 + x j ^ 2) / 2 from
       fun x => by nlinarith [sq_nonneg (x i + x j)])
   simp only [Pi.neg_apply, Pi.add_apply, integral_neg, integral_div, integral_add
@@ -211,8 +213,8 @@ theorem sum_negPair_le (hm : StandardMarginals μ) {u : Fin m → ℝ} (hu : ∀
   rw [show (8 : ℝ) = 2 * 4 by norm_num, mul_div_assoc] at hsum
   linarith only [hsum]
 
-/-- The analytic interpolation step remaining to prove. This states
-the derivative inequality only, on the portion of the domain used below. -/
+/-- The derivative inequality on the portion of the domain used below.
+It is proved by Gaussian integration by parts in `AWGN.Interpolation`. -/
 def Interpolation : Prop :=
   ∀ {m : ℕ} (μ : Measure (Fin m → ℝ)), IsGaussian μ → StandardMarginals μ →
     ∀ u : Fin m → ℝ, (∀ i, 1 ≤ u i) →
