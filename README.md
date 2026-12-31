@@ -34,7 +34,7 @@ Here $M_{\rm cone}$ is the reciprocal normalized solid angle at the target succe
 
 ## Proof guide
 
-The numbers refer to the manuscript identified at the end of this page. All Lean names are relative to `AWGN`. The code uses `Channel.coneCenter` for $L_n$, `Channel.center` for $L_n-\gamma_{\mathrm E}$, `Scalar.slope` for $\lambda_n$ and `Channel.remainder` for $b_n$. A code with $M$ messages has $m=M-1$ competitors for each transmitted message.
+The numbers refer to the manuscript identified at the end of this page. All Lean names are relative to `AWGN`. The code uses `Channel.coneCenter` for $L_n$, `Channel.center` for $L_n-\gamma_{\mathrm E}$, `Scalar.slope` for $\lambda_n$ and `Channel.remainder` for $(\log n)^{3/2}/n^{1/4}$. A code with $M$ messages has $m=M-1$ competitors for each transmitted message.
 
 | Manuscript | Lean declarations |
 | --- | --- |
@@ -62,10 +62,10 @@ The decoding region of a message is its inverse image under the decoding functio
 
 ## Spherical covering
 
-Let $\mu_n$ be uniform probability measure on the unit sphere in $\mathbb{R}^n$. A cap with center $v$ and height $c$ consists of the points $u$ with $\langle u,v\rangle\ge c$. Write $p_n(c)$ for its normalized area. For fixed $0<l<h<1$, take any centers $v_i$ and heights $c_i\in[l,h]$. With $t=\sum_i p_n(c_i)$, the theorem gives
+Let $\mu_n$ be uniform probability measure on the unit sphere in $\mathbb{R}^n$. A cap with center $v$ and height $c$ consists of the points $u$ with $\langle u,v\rangle\ge c$. Write $p_n(c)$ for its normalized area. For fixed $0<l<h<1$, choose any $M\ge 1$ centers $v_1,\ldots,v_M$ and heights $c_1,\ldots,c_M\in[l,h]$. With $t=\sum_{i=1}^M p_n(c_i)$, the theorem gives
 
 $$
-\mu_n\Big(\bigcup_i \mathrm{Cap}(v_i,c_i)\Big)
+\mu_n\Big(\bigcup_{i=1}^M \mathrm{Cap}(v_i,c_i)\Big)
 \le 1-e^{-t}+A_{l,h}(t+t^2)\frac{\sqrt{\log n}}{n^{1/4}}.
 $$
 
@@ -80,16 +80,16 @@ The covering proof uses normalized polar surface measure on the Euclidean sphere
 1. [CapAsymptotics.lean](AWGN/CapAsymptotics.lean) proves the cap integration-by-parts estimate and controls its normalizing constant with Gaussian radial moments. [ChiInterpolation.lean](AWGN/ChiInterpolation.lean) interpolates between the centered transverse energy and a standard Gaussian. Two [Student CDF](AWGN/StudentEstimate.lean) values bracket the angular CDF using the [cap expansion](AWGN/CapExpansion.lean). The [global error bound](AWGN/MeanEstimate.lean) then allows averaging over a random threshold.
 2. [Competition.lean](AWGN/Competition.lean) represents the mean using the maximum of $m$ independent exponentials, where $m+1$ is the number of messages. Its [harmonic-number formula](AWGN/ExponentialMax.lean) produces the Euler–Mascheroni constant. The competitor event counts ties as losses and bounds the error of the [measurable nearest decoder](AWGN/Decoder.lean). [Ties.lean](AWGN/Ties.lean) proves that ties have probability zero for distinct directions and that the spherical ensemble has distinct directions almost surely. [EnsembleMoments.lean](AWGN/EnsembleMoments.lean) identifies the mean and variance of the actual decoder’s error probability.
 
-   Given the transmitted word and the first noise sample, let $p$ be the probability that one random competitor beats or ties the transmitted word. The [variance proof](AWGN/VarianceBound.lean) keeps the factor $(1-p)^{m-1}$ when bounding the difference of two powers. The bound $mp(1-p)^{m-1}\le 1$ and the [pairwise Gaussian tail](AWGN/Rare.lean) give, for $\sqrt{P/(1+P)}<c<1$,
+   Given the transmitted word and the first noise sample, let $S$ be the cap of directions for which a competitor beats or ties the transmitted word. The [variance proof](AWGN/VarianceBound.lean) retains the factor $(1-\mu_n(S))^{m-1}$ when bounding the difference of two powers. The product $m\mu_n(S)(1-\mu_n(S))^{m-1}$ is the conditional probability that exactly one competitor falls in $S$. Bounding this probability by one and using the [pairwise Gaussian tail](AWGN/Rare.lean) gives, for $\sqrt{P/(1+P)}<c<1$,
 
    $$
    \operatorname{Var}(e_i)\le e^{-nP(1-c)/4}+m\,p_n(c).
    $$
 
    The [cap rate](AWGN/CapRate.lean) exceeds capacity at $c$, so both terms decay exponentially in the fixed window. [Expurgation](AWGN/RandomCode.lean) returns the enlarged code to size $M$. The earlier [two-output concentration argument](AWGN/ManuscriptVariance.lean) remains available as an independent proof.
-3. [ConeTransfer.lean](AWGN/ConeTransfer.lean) proves the likelihood formula for the output direction. [ConeMeasure.lean](AWGN/ConeMeasure.lean) constructs the finite measure with density $-g''$ and proves the endpoint identities. Fubini gives deterministic and random success from the same integral. Its specialization to a truncated interval yields (33), used again for the ray success identity. [CoverWindow.lean](AWGN/CoverWindow.lean) and [SlopeWindow.lean](AWGN/SlopeWindow.lean) control the central interval. In particular, the formalization uses the consequence $t\,\nu([t,M])\le 6\lambda_n$ of (34), where $\nu$ has density $-g''$ on $(0,M)$. [PositiveGain.lean](AWGN/PositiveGain.lean) integrates the bounds.
+3. [ConeTransfer.lean](AWGN/ConeTransfer.lean) proves the likelihood formula for the output direction. [ConeMeasure.lean](AWGN/ConeMeasure.lean) constructs the finite measure with density $-g''$ and proves the endpoint identities. Fubini gives deterministic and random success from the same integral. Its specialization to a truncated interval yields (33), used again for the ray success identity. [CoverWindow.lean](AWGN/CoverWindow.lean) and [SlopeWindow.lean](AWGN/SlopeWindow.lean) control the central interval. In particular, on $1/n\le t\le\log n$ the formalization uses the consequence $t\int_t^M(-g''(u))\,du\le 6\lambda_n$ of (34). [PositiveGain.lean](AWGN/PositiveGain.lean) integrates the bounds.
 4. A [peak-power optimum](AWGN/BallOptimizer.lean) exists. [Reassigning one cone](AWGN/BallReplacement.lean) gives the per-message lower bound by retaining the old decisions off the cone. The [change of measure](AWGN/BallChange.lean) uses the second-moment bound $4/(nP)$ for the exceptional axial tail. The [truncated moments](AWGN/BallTruncated.lean) and [Cauchy–Schwarz](AWGN/BallCauchy.lean) contradict [stationarity](AWGN/BallStationary.lean) for a regular interior point. [BallCount.lean](AWGN/BallCount.lean) moves the remaining points to distinct unused positions on the sphere.
-5. [FinalStep.lean](AWGN/FinalStep.lean) uses $\lceil e^{x_-}\rceil$ for achievability and $\lfloor e^{x_+}\rfloor+1$ for the converse, with $x_\pm=L_n-\gamma_{\mathrm E}\pm D b_n$. [Main.lean](AWGN/Main.lean) supplies every estimate required by this reduction.
+5. [FinalStep.lean](AWGN/FinalStep.lean) uses the two message counts $M_-$ and $M_+$ in the proof of Theorem 1. For achievability it rounds $\exp(L_n-\gamma_{\mathrm E}-D(\log n)^{3/2}/n^{1/4})$ up to the nearest integer. For the converse it takes the smallest integer strictly above $\exp(L_n-\gamma_{\mathrm E}+D(\log n)^{3/2}/n^{1/4})$. [Main.lean](AWGN/Main.lean) supplies every estimate required by this reduction.
 
 ## Geometry of decoding regions
 
@@ -101,7 +101,7 @@ For $0\le t\le M$, let $H(t)$ be the fraction covered by caps of normalized area
 
 Consider equal-power codes with distinct codewords, average error at most $\varepsilon$ and $\log M=L_n-\gamma_{\mathrm E}+o(1)$. The decoder meeting the error target can be any Borel decoder. The conclusion concerns the spherical Voronoi regions determined by the codewords.
 
-[Shape.lean](AWGN/Shape.lean) proves locally uniform convergence of coverage to $1-e^{-t}$ and convergence in distribution of $B_n$ to a standard exponential random variable. On each fixed interval $[u,v]$ with $0<u<v$, [two secant slopes](AWGN/ShapeSlope.lean) give a positive lower bound on $\nu([u,v])/\lambda_n$ for large $n$. The [weighted discrepancy estimate](AWGN/ShapeError.lean) then forces the coverage profiles to agree in the limit.
+[Shape.lean](AWGN/Shape.lean) proves locally uniform convergence of coverage to $1-e^{-t}$ and convergence in distribution of $B_n$ to a standard exponential random variable. On each fixed interval $[u,v]$ with $0<u<v$, [two secant slopes](AWGN/ShapeSlope.lean) give a positive lower bound on $\lambda_n^{-1}\int_u^v(-g''(t))\,dt$ for large $n$. The [weighted discrepancy estimate](AWGN/ShapeError.lean) then forces the coverage profiles to agree in the limit.
 
 ### Decoding above capacity
 
@@ -133,4 +133,4 @@ import AWGN
 
 ## Manuscript version
 
-The manuscript is maintained separately. The proof guide refers to `awgn.tex` with SHA-256 `94e1c1328e1335741aab13a52235e459d59416247fd7fef06f98f80b914fe0e5`. The Lean project builds independently of the manuscript.
+The manuscript is maintained separately. The proof guide refers to `awgn.tex` with SHA-256 `1385ab5dd8b5c8b616350630ac2f4e1ee4763ace5a7ff4cc7dd66c78e4c61ef2`. The Lean project builds independently of the manuscript.
