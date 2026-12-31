@@ -36,7 +36,7 @@ def PeakEstimate (P ε : ℝ) : Prop :=
       ∀ C : Code n (m + 1), C.meetsPower .peak P →
         meanError n m P - A * slope n P ε * remainder n ≤ C.averageError
 
-private theorem sqrt_remainder {n : ℕ} (hn : 1 ≤ (n : ℝ)) (hl : 1 ≤ Real.log n) :
+theorem sqrt_remainder {n : ℕ} (hn : 1 ≤ (n : ℝ)) (hl : 1 ≤ Real.log n) :
     1 / √(n : ℝ) ≤ remainder n ∧ 1 / (n : ℝ) ≤ remainder n := by
   have hlog := Real.one_le_rpow hl (by norm_num : (0 : ℝ) ≤ 3 / 2)
   have hs : 1 / √(n : ℝ) ≤ remainder n := by
@@ -50,7 +50,7 @@ private theorem sqrt_remainder {n : ℕ} (hn : 1 ≤ (n : ℝ)) (hl : 1 ≤ Real
 
 /-- Convert the error on the probability scale to the scale of the
 logarithmic code size. -/
-private theorem slope_remainder {n : ℕ} (hP : 0 < P) (ε : ℝ) (hn : 0 < (n : ℝ))
+theorem slope_remainder {n : ℕ} (hP : 0 < P) (ε : ℝ) (hn : 0 < (n : ℝ))
     (hrem : 1 / √(n : ℝ) ≤ remainder n) (A : ℝ) (hA : 0 ≤ A) :
     A / n ≤ (A / (coefficient P ε / alpha P)) * slope n P ε * remainder n := by
   have hc := coefficient_pos hP ε

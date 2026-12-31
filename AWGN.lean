@@ -14,7 +14,17 @@ import AWGN.Comparison
 import AWGN.Competition
 import AWGN.Concentration
 import AWGN.ConditionalStudent
+import AWGN.ConeComparison
+import AWGN.ConeFubini
+import AWGN.ConeLaw
+import AWGN.ConeMean
+import AWGN.ConeMeasure
+import AWGN.ConeSlope
+import AWGN.ConeSuccess
+import AWGN.ConeTransfer
 import AWGN.ConeWeight
+import AWGN.CoverWindow
+import AWGN.Covered
 import AWGN.Covering
 import AWGN.CoveringTheorem
 import AWGN.Decoder
@@ -41,6 +51,7 @@ import AWGN.Optimum
 import AWGN.PairNoise
 import AWGN.PartialCovering
 import AWGN.Perturb
+import AWGN.PositiveGain
 import AWGN.Products
 import AWGN.Radial
 import AWGN.RandomCode
@@ -51,6 +62,7 @@ import AWGN.Regression
 import AWGN.Scalar
 import AWGN.Scale
 import AWGN.SizeBounds
+import AWGN.SlopeWindow
 import AWGN.SmallCap
 import AWGN.Smooth2
 import AWGN.Smoothing

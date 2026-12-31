@@ -69,3 +69,6 @@ example (l h : ℝ) (hl : 0 < l) (hlh : l < h) (hh : h < 1)
 #print axioms AWGN.Channel.random_mean
 #print axioms AWGN.Channel.random_maximal
 #print axioms AWGN.Channel.manuscriptVarianceEstimate
+#print axioms AWGN.Cone.comparison_identity
+#print axioms AWGN.Cone.comparison_positive
+#print axioms AWGN.Cone.equal_converse
