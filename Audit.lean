@@ -68,3 +68,4 @@ example (l h : ℝ) (hl : 0 < l) (hlh : l < h) (hh : h < 1)
 #print axioms AWGN.Scalar.scalarEstimate
 #print axioms AWGN.Channel.random_mean
 #print axioms AWGN.Channel.random_maximal
+#print axioms AWGN.Channel.manuscriptVarianceEstimate

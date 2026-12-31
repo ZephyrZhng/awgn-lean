@@ -35,7 +35,7 @@ private theorem centered_square_mgf {s : ℝ} (hs : s < 1/2) :
   field_simp
 
 /-- A quadratic bound on the log moment, valid for both signs of `s`. -/
-private theorem centered_square_mgf_bounds {s : ℝ} (hs : s ≤ 1/4) :
+theorem centered_square_mgf_bounds {s : ℝ} (hs : s ≤ 1/4) :
     (∫ x, Real.exp (s * (x ^ 2 - 1)) ∂gaussianReal 0 1) ∈
       Ioc 0 (Real.exp (4*s^2)) := by
   have hpos : 0 < 1 - 2*s := by linarith

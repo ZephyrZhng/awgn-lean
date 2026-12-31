@@ -4,13 +4,17 @@ import AWGN.CapAsymptotics
 import AWGN.CapDecay
 import AWGN.CapDensity
 import AWGN.CapExpansion
+import AWGN.CapQuantile
+import AWGN.CapRate
 import AWGN.CapRatio
 import AWGN.Channel
 import AWGN.ChiInterpolation
 import AWGN.ChiMoments
 import AWGN.Comparison
 import AWGN.Competition
+import AWGN.Concentration
 import AWGN.ConditionalStudent
+import AWGN.ConeWeight
 import AWGN.Covering
 import AWGN.CoveringTheorem
 import AWGN.Decoder
@@ -27,6 +31,7 @@ import AWGN.InterpolationDerivative
 import AWGN.Invariant
 import AWGN.LocalBounds
 import AWGN.LogTaylor
+import AWGN.ManuscriptVariance
 import AWGN.Maximum
 import AWGN.MeanEstimate
 import AWGN.Noise
@@ -58,6 +63,7 @@ import AWGN.StudentSmooth
 import AWGN.StudentWindow
 import AWGN.Tangent
 import AWGN.Transfer
+import AWGN.TwoOutputs
 import AWGN.Variance
 import AWGN.VarianceBound
 import AWGN.VarianceDecay
